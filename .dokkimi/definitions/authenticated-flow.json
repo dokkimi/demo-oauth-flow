@@ -23,14 +23,14 @@
             "url": "api-service/auth/callback?code=test_code&state=test"
           },
           "extract": {
-            "sessionToken": "$.body.token",
-            "userId": "$.body.user.id"
+            "sessionToken": "$.response.body.token",
+            "userId": "$.response.body.user.id"
           },
           "assertions": [
             {
               "assertions": [
-                { "path": "response.status", "operator": "eq", "value": 200 },
-                { "path": "response.body.token", "operator": "exists" }
+                { "path": "$.response.status", "operator": "eq", "value": 200 },
+                { "path": "$.response.body.token", "operator": "exists" }
               ]
             }
           ]
@@ -41,42 +41,46 @@
             "type": "httpRequest",
             "method": "GET",
             "url": "api-service/api/profile",
-            "headers": {
-              "Authorization": "Bearer {{sessionToken}}"
-            }
+            "headers": { "Authorization": "Bearer {{sessionToken}}" }
           },
           "assertions": [
             {
               "assertions": [
-                { "path": "response.status", "operator": "eq", "value": 200 },
+                { "path": "$.response.status", "operator": "eq", "value": 200 },
                 {
-                  "path": "response.body.profile.email",
+                  "path": "$.response.body.profile.email",
                   "operator": "eq",
                   "value": "bob@example.com"
                 },
                 {
-                  "path": "response.body.profile.name",
+                  "path": "$.response.body.profile.name",
                   "operator": "eq",
                   "value": "Bob Smith"
                 },
                 {
-                  "path": "response.body.profile.posts",
-                  "operator": "length",
+                  "count": "$.response.body.profile.posts",
+                  "operator": "eq",
                   "value": 0
                 }
               ]
             },
             {
-              "service": "api-service",
-              "consoleAssertions": [
-                {
-                  "message": {
+              "match": {
+                "path": "$.consoleLogs",
+                "where": [
+                  {
+                    "path": "$$.service",
+                    "operator": "eq",
+                    "value": "api-service"
+                  },
+                  {
+                    "path": "$$.message",
                     "operator": "contains",
                     "value": "Authenticated user: bob@example.com"
-                  },
-                  "count": { "operator": "gte", "value": 1 }
-                }
-              ]
+                  }
+                ],
+                "count": { "operator": "gte", "value": 1 }
+              }
             }
           ]
         },
@@ -95,25 +99,23 @@
               "content": "Written by an OAuth-authenticated user"
             }
           },
-          "extract": {
-            "postId": "$.body.post.id"
-          },
+          "extract": { "postId": "$.response.body.post.id" },
           "assertions": [
             {
               "assertions": [
-                { "path": "response.status", "operator": "eq", "value": 201 },
+                { "path": "$.response.status", "operator": "eq", "value": 201 },
                 {
-                  "path": "response.body.post.title",
+                  "path": "$.response.body.post.title",
                   "operator": "eq",
                   "value": "My First Post"
                 },
                 {
-                  "path": "response.body.post.published",
+                  "path": "$.response.body.post.published",
                   "operator": "eq",
                   "value": true
                 },
                 {
-                  "path": "response.body.post.authorId",
+                  "path": "$.response.body.post.authorId",
                   "operator": "eq",
                   "value": "{{userId}}"
                 }
@@ -131,10 +133,10 @@
           "assertions": [
             {
               "assertions": [
-                { "path": "response.status", "operator": "eq", "value": 200 },
+                { "path": "$.response.status", "operator": "eq", "value": 200 },
                 {
-                  "path": "response.body.posts",
-                  "operator": "length",
+                  "count": "$.response.body.posts",
+                  "operator": "eq",
                   "value": 3
                 }
               ]
@@ -151,14 +153,18 @@
           "assertions": [
             {
               "assertions": [
-                { "path": "success", "operator": "eq", "value": true },
                 {
-                  "path": "data[0].title",
+                  "path": "$.response.success",
+                  "operator": "eq",
+                  "value": true
+                },
+                {
+                  "path": "$.response.data[0].title",
                   "operator": "eq",
                   "value": "My First Post"
                 },
                 {
-                  "path": "data[0].author_email",
+                  "path": "$.response.data[0].author_email",
                   "operator": "eq",
                   "value": "bob@example.com"
                 }
@@ -181,9 +187,9 @@
           "assertions": [
             {
               "assertions": [
-                { "path": "response.status", "operator": "eq", "value": 401 },
+                { "path": "$.response.status", "operator": "eq", "value": 401 },
                 {
-                  "path": "response.body.message",
+                  "path": "$.response.body.message",
                   "operator": "contains",
                   "value": "Missing or invalid authorization header"
                 }
@@ -203,7 +209,7 @@
           "assertions": [
             {
               "assertions": [
-                { "path": "response.status", "operator": "eq", "value": 401 }
+                { "path": "$.response.status", "operator": "eq", "value": 401 }
               ]
             }
           ]
@@ -218,7 +224,11 @@
           "assertions": [
             {
               "assertions": [
-                { "path": "data[0].count", "operator": "eq", "value": 4 }
+                {
+                  "path": "$.response.data[0].count",
+                  "operator": "eq",
+                  "value": 4
+                }
               ]
             }
           ]
@@ -234,32 +244,36 @@
             "type": "httpRequest",
             "method": "GET",
             "url": "api-service/api/profile",
-            "headers": {
-              "Authorization": "Bearer totally.fake.token"
-            }
+            "headers": { "Authorization": "Bearer totally.fake.token" }
           },
           "assertions": [
             {
               "assertions": [
-                { "path": "response.status", "operator": "eq", "value": 401 },
+                { "path": "$.response.status", "operator": "eq", "value": 401 },
                 {
-                  "path": "response.body.message",
+                  "path": "$.response.body.message",
                   "operator": "eq",
                   "value": "Invalid session token"
                 }
               ]
             },
             {
-              "service": "api-service",
-              "consoleAssertions": [
-                {
-                  "message": {
+              "match": {
+                "path": "$.consoleLogs",
+                "where": [
+                  {
+                    "path": "$$.service",
+                    "operator": "eq",
+                    "value": "api-service"
+                  },
+                  {
+                    "path": "$$.message",
                     "operator": "contains",
                     "value": "Invalid session token"
-                  },
-                  "count": { "operator": "gte", "value": 1 }
-                }
-              ]
+                  }
+                ],
+                "count": { "operator": "gte", "value": 1 }
+              }
             }
           ]
         }

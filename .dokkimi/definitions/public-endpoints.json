@@ -22,9 +22,9 @@
           "assertions": [
             {
               "assertions": [
-                { "path": "response.status", "operator": "eq", "value": 200 },
+                { "path": "$.response.status", "operator": "eq", "value": 200 },
                 {
-                  "path": "response.body.status",
+                  "path": "$.response.body.status",
                   "operator": "eq",
                   "value": "ok"
                 }
@@ -48,30 +48,36 @@
           "assertions": [
             {
               "assertions": [
-                { "path": "response.status", "operator": "eq", "value": 200 },
+                { "path": "$.response.status", "operator": "eq", "value": 200 },
                 {
-                  "path": "response.body.posts",
-                  "operator": "type",
+                  "type": "$.response.body.posts",
+                  "operator": "eq",
                   "value": "array"
                 },
                 {
-                  "path": "response.body.posts",
-                  "operator": "length",
+                  "count": "$.response.body.posts",
+                  "operator": "eq",
                   "value": 2
                 }
               ]
             },
             {
-              "service": "api-service",
-              "consoleAssertions": [
-                {
-                  "message": {
+              "match": {
+                "path": "$.consoleLogs",
+                "where": [
+                  {
+                    "path": "$$.service",
+                    "operator": "eq",
+                    "value": "api-service"
+                  },
+                  {
+                    "path": "$$.message",
                     "operator": "contains",
                     "value": "Fetching published posts"
-                  },
-                  "count": { "operator": "gte", "value": 1 }
-                }
-              ]
+                  }
+                ],
+                "count": { "operator": "gte", "value": 1 }
+              }
             }
           ]
         },
@@ -85,7 +91,11 @@
           "assertions": [
             {
               "assertions": [
-                { "path": "data[0].total", "operator": "eq", "value": 3 }
+                {
+                  "path": "$.response.data[0].total",
+                  "operator": "eq",
+                  "value": 3
+                }
               ]
             }
           ]
