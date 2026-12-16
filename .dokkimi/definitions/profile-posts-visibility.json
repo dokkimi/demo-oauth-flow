@@ -23,13 +23,13 @@
             "url": "api-service/auth/callback?code=test_code&state=s1"
           },
           "extract": {
-            "sessionToken": "$.body.token",
-            "userId": "$.body.user.id"
+            "sessionToken": "$.response.body.token",
+            "userId": "$.response.body.user.id"
           },
           "assertions": [
             {
               "assertions": [
-                { "path": "response.status", "operator": "eq", "value": 200 }
+                { "path": "$.response.status", "operator": "eq", "value": 200 }
               ]
             }
           ]
@@ -45,10 +45,10 @@
           "assertions": [
             {
               "assertions": [
-                { "path": "response.status", "operator": "eq", "value": 200 },
+                { "path": "$.response.status", "operator": "eq", "value": 200 },
                 {
-                  "path": "response.body.profile.posts",
-                  "operator": "length",
+                  "count": "$.response.body.profile.posts",
+                  "operator": "eq",
                   "value": 0
                 }
               ]
@@ -70,9 +70,9 @@
           "assertions": [
             {
               "assertions": [
-                { "path": "response.status", "operator": "eq", "value": 201 },
+                { "path": "$.response.status", "operator": "eq", "value": 201 },
                 {
-                  "path": "response.body.post.authorId",
+                  "path": "$.response.body.post.authorId",
                   "operator": "eq",
                   "value": "{{userId}}"
                 }
@@ -95,7 +95,7 @@
           "assertions": [
             {
               "assertions": [
-                { "path": "response.status", "operator": "eq", "value": 201 }
+                { "path": "$.response.status", "operator": "eq", "value": 201 }
               ]
             }
           ]
@@ -111,10 +111,10 @@
           "assertions": [
             {
               "assertions": [
-                { "path": "response.status", "operator": "eq", "value": 200 },
+                { "path": "$.response.status", "operator": "eq", "value": 200 },
                 {
-                  "path": "response.body.profile.posts",
-                  "operator": "length",
+                  "count": "$.response.body.profile.posts",
+                  "operator": "eq",
                   "value": 2
                 }
               ]
@@ -131,10 +131,10 @@
           "assertions": [
             {
               "assertions": [
-                { "path": "response.status", "operator": "eq", "value": 200 },
+                { "path": "$.response.status", "operator": "eq", "value": 200 },
                 {
-                  "path": "response.body.posts",
-                  "operator": "length",
+                  "count": "$.response.body.posts",
+                  "operator": "eq",
                   "value": 4
                 }
               ]
@@ -151,7 +151,11 @@
           "assertions": [
             {
               "assertions": [
-                { "path": "data[0].count", "operator": "eq", "value": 2 }
+                {
+                  "path": "$.response.data[0].count",
+                  "operator": "eq",
+                  "value": 2
+                }
               ]
             }
           ]
